@@ -234,3 +234,19 @@ test('browser Back returns to shared About after opening recent work', async () 
     await browser.close();
   }
 });
+
+test('keyboard focus follows a project opened from Search', async () => {
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
+  try {
+    await page.goto(BASE_URL + '#about');
+    await page.locator('#start-btn').click();
+    await page.locator('#start-menu').getByText('Search', { exact: true }).click();
+    await page.locator('#search-input').fill('trackbench');
+    await page.locator('#search-results button').first().press('Enter');
+    assert.equal(new URL(page.url()).hash, '#projects/trackbench');
+    assert.equal(await page.locator('#projects-content:focus-within').count(), 1);
+  } finally {
+    await browser.close();
+  }
+});

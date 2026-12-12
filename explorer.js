@@ -136,6 +136,7 @@ function renderSearchResults() {
       addResult(project.name, 'My Projects · ' + project.stack.join(', '), () => {
         openWindow('projects');
         openProject(project.id);
+        document.getElementById('projects-content').focus();
       });
     }
   }
