@@ -185,3 +185,16 @@ test('phone visitors can read project outcomes and tap a folder to open it', asy
     await browser.close();
   }
 });
+
+test('résumé preview is visible in print media', async () => {
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  try {
+    await page.goto(BASE_URL + '#resume');
+    await page.emulateMedia({ media: 'print' });
+    assert.equal(await page.locator('.resume-viewer img').isVisible(), true);
+    assert.equal(await page.locator('#win-resume .win-toolbar').isVisible(), false);
+  } finally {
+    await browser.close();
+  }
+});
