@@ -403,7 +403,12 @@
       return { view: 'list', projectId: null };
     }
 
-    const projectId = decodeURIComponent(parts[1]);
+    let projectId;
+    try {
+      projectId = decodeURIComponent(parts[1]);
+    } catch {
+      return { view: 'list', projectId: null };
+    }
     return getProjectById(projectId, projects)
       ? { view: 'detail', projectId }
       : { view: 'list', projectId: null };

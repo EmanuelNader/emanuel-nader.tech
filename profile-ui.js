@@ -26,8 +26,10 @@
         <button type="button" onclick="dismissWelcomeAndOpen('resume')">View Résumé</button>
         <button type="button" onclick="dismissWelcomeAndOpen('contact')">Contact</button>
       </div>
-      <fieldset class="xp-group about-details"><legend>Current information</legend>
-        <dl><div><dt>Location</dt><dd>${escapeHtml(PROFILE.location)}</dd></div><div><dt>Education</dt><dd>${escapeHtml(PROFILE.school)}</dd></div><div><dt>Role</dt><dd>${escapeHtml(PROFILE.status)}</dd></div></dl>
+      <fieldset class="xp-group recent-work">
+        <legend>Recent work</legend>
+        <button type="button" onclick="dismissWelcomeAndOpen('experience')"><strong>Tesla</strong> — Built a fleet-planning tool that cut manual cross-checking by 75% across seven teams.</button>
+        <button type="button" onclick="dismissWelcomeAndOpen('projects', 'trackbench')"><strong>trackbench</strong> — Reduced identity switches by 53% when tracking objects in driving footage.</button>
       </fieldset>`;
   }
 
@@ -36,7 +38,7 @@
     const target = document.getElementById('experience-content');
     if (!target) return;
     target.innerHTML = `<div class="experience-tiles" role="list">${data.EXPERIENCE.map((item) => `
-      <article class="experience-tile" role="listitem" tabindex="0">
+      <article id="experience-${escapeHtml(item.id)}" class="experience-tile" role="listitem" tabindex="0">
         <img src="assets/icons/bag.png" alt="" aria-hidden="true">
         <div><div class="experience-heading"><div><h2>${escapeHtml(item.role)}</h2><strong>${escapeHtml(item.company)}</strong></div><div class="experience-when"><span>${escapeHtml(item.dates)}</span><span>${escapeHtml(item.location)}</span></div></div>
         <ul>${item.bullets.map((bullet) => `<li>${escapeHtml(bullet)}</li>`).join('')}</ul></div>
@@ -60,7 +62,7 @@
   function hobbyButton(item, selectedId) {
     const image = item.photos?.[0] || item.image;
     return `<button class="hobby-thumb${item.id === selectedId ? ' selected' : ''}" type="button" data-hobby-id="${escapeHtml(item.id)}" aria-pressed="${item.id === selectedId}">
-      <img src="${escapeHtml(image.src)}" alt="${escapeHtml(image.alt)}"><span>${escapeHtml(item.name)}</span><small>${escapeHtml(item.summary)}</small></button>`;
+      <img src="assets/hobbies/thumbnails/${escapeHtml(item.id)}.webp" alt="${escapeHtml(image.alt)}"><span>${escapeHtml(item.name)}</span><small>${escapeHtml(item.summary)}</small></button>`;
   }
 
   function renderHobbies(state = {}) {

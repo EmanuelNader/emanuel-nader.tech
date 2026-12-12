@@ -16,9 +16,12 @@
       .replace(/'/g, '&#039;');
   }
 
-  function projectEntryMarkup(project, selectedId) {
+  function projectEntryMarkup(project, selectedId, view) {
     const selected = project.id === selectedId;
-    const stack = project.stack.slice(0, 5).map(escapeHtml).join(' • ');
+    const stack = view === 'details' ? project.stack : project.stack.slice(0, 5);
+    const image = view === 'thumbnails' && project.screenshots.length
+      ? project.screenshots[0].src
+      : 'assets/icons/folder.png';
 
     return `
       <button class="project-entry${selected ? ' selected' : ''}"
@@ -26,21 +29,46 @@
         data-project-id="${escapeHtml(project.id)}"
         aria-pressed="${selected}"
         aria-label="${escapeHtml(project.name)}, ${escapeHtml(project.category)}. Open project details.">
-        <img class="project-entry-icon" src="assets/icons/folder.png" alt="" aria-hidden="true" />
+        <img class="project-entry-icon" src="${escapeHtml(image)}" alt="" aria-hidden="true" />
         <span class="project-entry-copy">
           <strong class="project-entry-name">${escapeHtml(project.name)}</strong>
           <span class="project-entry-summary">${escapeHtml(project.summary)}</span>
-          <span class="project-entry-meta">${escapeHtml(stack)}</span>
+          <span class="project-entry-outcome">${escapeHtml(project.outcomeHeadline)}</span>
+          <span class="project-entry-meta">${stack.map(escapeHtml).join(' • ')}</span>
+          ${view === 'details' ? `<span class="project-date">${escapeHtml(project.completed)}</span>` : ''}
         </span>
         <span class="project-entry-open" aria-hidden="true">Open</span>
       </button>`;
   }
 
-  function renderProjectListMarkup(projects, selectedId) {
+  function renderProjectListMarkup(projects, selectedId, options = {}) {
+    const { view = 'list', sort, descending } = options;
+    let entries = projects;
+    let headers = '';
+    if (view === 'details') {
+      const columns = { name: 'Project', stack: 'Stack', completed: 'Date' };
+      const sortValue = project => {
+        if (sort === 'completed') return Date.parse(project.completed) || Infinity;
+        if (sort === 'stack') return project.stack.join(', ');
+        return project.name;
+      };
+      if (sort) {
+        entries = [...projects].sort((a, b) => {
+          const left = sortValue(a);
+          const right = sortValue(b);
+          const order = sort === 'completed' ? left - right : left.localeCompare(right);
+          return descending ? -order : order;
+        });
+      }
+      headers = `<div class="project-columns">${Object.entries(columns).map(([key, label]) =>
+        `<button type="button" data-sort="${key}" aria-label="${label}">${label}${sort === key ? (descending ? ' ▼' : ' ▲') : ''}</button>`
+      ).join('')}</div>`;
+    }
     return `
-      <div class="projects-explorer-list" aria-label="Project folders">
+      <div class="projects-explorer-list" data-view="${escapeHtml(view)}" aria-label="Project folders">
+        ${headers}
         <div class="project-list">
-          ${projects.map(project => projectEntryMarkup(project, selectedId)).join('')}
+          ${entries.map(project => projectEntryMarkup(project, selectedId, view)).join('')}
         </div>
       </div>`;
   }

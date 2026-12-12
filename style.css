@@ -42,28 +42,13 @@
     visibility: hidden !important;
   }
 
-  #win-resume,
-  #win-resume .resume-content,
-  #win-resume .resume-content * {
+  #win-resume .resume-viewer img {
     visibility: visible !important;
-  }
-
-  #win-resume {
-    position: absolute !important;
-    inset: 0 !important;
-    width: 100% !important;
-    height: auto !important;
-    border: 0 !important;
-    box-shadow: none !important;
-  }
-
-  #win-resume .win-titlebar,
-  #win-resume .win-menubar,
-  #win-resume .win-toolbar,
-  #win-resume .win-sidebar,
-  #win-resume .win-statusbar,
-  #win-resume .resume-download-btn {
-    display: none !important;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    box-shadow: none;
   }
 }
 
@@ -132,45 +117,42 @@ a:hover {
   width: 100%;
 }
 
-.login-left-pane {
-  flex: 0 0 32%;
-  max-width: 32%;
-}
-
-/* XP Logo Block */
-.xp-logo-block {
-  display: flex;
-  align-items: center;
-  margin-bottom: 30px;
-  margin-left: 90px;
-}
-
-/* Divider & Instruction */
-.login-divider {
-  width: 2px;
-  height: 75%;
-  margin-top: 5vh;
-  margin-right: 25px;
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.9) 20%, rgba(255, 255, 255, 0.9) 80%, rgba(255, 255, 255, 0));
-  box-shadow: 1px 0 2px rgba(0, 0, 0, 0.1);
-}
-
+.login-left-pane,
 .login-right-pane {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: flex-start;
+  padding: 0 clamp(24px, 3vw, 56px);
+}
+
+.login-left-pane {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.xp-logo-block {
+  display: flex;
+  margin-bottom: 24px;
+}
+
+.xp-logo-block img {
+  max-width: 100%;
+  max-height: min(210px, 30vh);
+}
+
+.login-divider {
+  width: 1px;
+  height: 72%;
+  align-self: center;
+  background: linear-gradient(transparent, white 28%, white 72%, transparent);
 }
 
 .login-instruction {
   color: white;
-  font-family: Tahoma, sans-serif;
-  font-size: 22px;
-  margin-left: 55px;
-  margin-bottom: 40px;
+  font-size: clamp(16px, 1.6vw, 22px);
   text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.4);
-  font-weight: normal;
 }
 
 .user-list {
@@ -346,52 +328,6 @@ a:hover {
   position: absolute;
 }
 
-/* Scattering 9 explicit desktop icons horizontally/vertically */
-.desktop-icon:nth-child(1) {
-  top: 30px;
-  left: 30px;
-}
-
-.desktop-icon:nth-child(2) {
-  top: 150px;
-  left: 140px;
-}
-
-.desktop-icon:nth-child(3) {
-  top: 210px;
-  left: 30px;
-}
-
-.desktop-icon:nth-child(4) {
-  top: 350px;
-  left: 80px;
-}
-
-.desktop-icon:nth-child(5) {
-  top: 60px;
-  left: 240px;
-}
-
-.desktop-icon:nth-child(6) {
-  top: 280px;
-  left: 220px;
-}
-
-.desktop-icon:nth-child(7) {
-  top: 460px;
-  left: 160px;
-}
-
-.desktop-icon:nth-child(8) {
-  top: 80px;
-  left: 450px;
-}
-
-.desktop-icon:nth-child(9) {
-  top: 200px;
-  left: 350px;
-}
-
 .desktop-icon:hover .icon-label {
   background: rgba(0, 88, 238, 0.5);
   /* XP focus bg */
@@ -422,7 +358,7 @@ a:hover {
   background-image: url('assets/icons/computer.png');
 }
 
-.icon-projects {
+.icon-projects, .icon-search {
   background-image: url('assets/icons/folder.png');
 }
 
@@ -662,7 +598,7 @@ a:hover {
 
 .sm-body {
   display: flex;
-  height: 350px;
+  height: min(430px, calc(100dvh - 150px));
   background: white;
 }
 
@@ -894,14 +830,9 @@ a:hover {
 .win-menubar {
   min-height: 29px;
   font-size: 12px;
-  padding: 6px 10px 4px;
+  padding: 2px 5px;
   border-bottom: 1px solid #ACA899;
   background: #ece9d8;
-}
-
-.win-menubar span {
-  margin-right: 15px;
-  cursor: default;
 }
 
 .win-toolbar {
@@ -1369,6 +1300,16 @@ summary:focus-visible,
 .project-entry-open {
   color: #315e9b;
   font-size: 12px;
+  padding: 9px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.project-entry-outcome {
+  font-weight: bold;
+  color: #003c87;
+  font-size: 12px;
+  line-height: 1.35;
 }
 
 .project-sidebar-preview {
@@ -2098,13 +2039,20 @@ body.shutdown-active #login-screen {
   }
 
   /* —— Login: stacked welcome card —— */
-  .login-left-pane,
   .login-divider {
     display: none;
   }
 
+  .login-left-pane, .login-right-pane {
+    flex: none;
+    align-items: center;
+    padding: 0;
+  }
+
   .login-body {
-    justify-content: center;
+    overflow-y: auto;
+    flex-direction: column;
+    justify-content: safe center;
     align-items: center;
     padding: 28px 20px 16px;
   }
@@ -2343,6 +2291,8 @@ body.shutdown-active #login-screen {
     display: none;
   }
 
+  .address-bar input[readonly] { direction: rtl; text-align: left; text-overflow: ellipsis; }
+
   .win-content {
     padding: 12px;
   }
@@ -2538,7 +2488,7 @@ body.shutdown-active #login-screen {
 }
 .toolbar-action:hover { border-color: #7f9db9; background: #f3f7fb; text-decoration: none; }
 
-.about-content { max-width: 820px; padding: 2px 4px 18px; }
+.about-content { max-width: 820px; padding: 2px 4px 18px; font-size: 13px; }
 .about-header { gap: 14px; margin-bottom: 10px; }
 .about-avatar {
   width: 72px; height: 84px; margin: 0; border: 2px solid #fff; border-radius: 3px;
@@ -2551,10 +2501,23 @@ body.shutdown-active #login-screen {
 .xp-group { min-width: 0; margin: 10px 0; padding: 12px 10px 10px; border: 1px solid #aca899; }
 .xp-group legend { padding: 0 5px; color: #003399; font-weight: 700; }
 .welcome-actions { margin: 14px 0 10px; }
-.about-details dl { display: grid; gap: 5px; }
-.about-details dl > div { display: grid; grid-template-columns: 82px minmax(0,1fr); }
-.about-details dt { color: #555; font-weight: 700; }
-.about-details dd { margin: 0; }
+.recent-work button {
+  display: block;
+  width: 100%;
+  font: inherit;
+  color: #222;
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 7px;
+  line-height: 1.45;
+  text-align: left;
+}
+.recent-work strong { color: #003399; text-decoration: underline; }
+.recent-work button:hover, .recent-work button:focus-visible {
+  background: #eef5ff;
+  border-color: #a8c7f7;
+}
+
 
 .experience-tiles { display: grid; gap: 2px; max-width: 1100px; }
 .experience-tile {
@@ -2637,7 +2600,7 @@ body.shutdown-active #login-screen {
   .experience-heading { display: block; }
   .experience-when { display: flex; gap: 8px; margin-top: 3px; text-align: left; }
   .experience-tile ul { font-size: 12px; }
-  .about-details dl > div { grid-template-columns: 70px minmax(0,1fr); }
+
   .contact-property { grid-template-columns: 70px minmax(0,1fr); }
   #win-resume .win-toolbar { display: grid; grid-template-columns: auto auto; }
   #win-resume .address-bar { grid-column: 1 / -1; }
@@ -2666,4 +2629,248 @@ body.shutdown-active #login-screen {
     grid-column: 1 / -1;
     margin-left: 0;
   }
+}
+
+/* Desktop and Display Properties */
+.desktop-icon:focus-visible { outline: 1px dotted white; }
+.desktop-icon.moving { opacity: .7; z-index: 2; }
+#speaker {
+  position: relative;
+  border: none;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  width: 32px;
+  height: 100%;
+}
+#speaker:hover { background: #ffffff26; }
+#speaker .tray-icon { margin: 0; }
+#speaker[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  width: 19px;
+  height: 2px;
+  background: #cd221b;
+  box-shadow: 0 0 1px white;
+  transform: rotate(-45deg);
+}
+.sm-right { overflow-y: auto; }
+button.sm-right-item {
+  background: transparent;
+  border: 0;
+  width: 100%;
+  text-align: left;
+}
+button.sm-right-item:hover, button.sm-right-item:focus-visible { background: #2f71cd; color: white; }
+.xp-popup {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 2px;
+  min-width: 160px;
+  background: white;
+  border: 1px solid #aca899;
+  box-shadow: 3px 3px 4px #0004;
+}
+.xp-popup hr { border: 0; border-top: 1px solid #ccc; margin: 3px; }
+.xp-popup button {
+  width: 100%;
+  display: block;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 5px 20px;
+  font: 12px Tahoma, sans-serif;
+}
+.xp-popup button:hover, .xp-popup button:focus-visible { background: #316ac5; color: white; }
+#display-properties {
+  margin: auto;
+  width: min(360px, 96vw);
+  border: 3px solid var(--rim, #0050ee);
+  border-radius: 8px 8px 0 0;
+  background: #ece9d8;
+  box-shadow: 2px 4px 10px #0007;
+  font-size: 12px;
+}
+#display-properties::backdrop { background: transparent; }
+.display-body { display: grid; gap: 16px; padding: 20px 16px 12px; }
+.display-body select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 4px;
+  border: 1px solid #7f9db9;
+  background: white;
+  font: inherit;
+}
+.display-actions { display: flex; justify-content: flex-end; gap: 7px; }
+.display-actions button {
+  font: inherit;
+  width: 75px;
+  padding: 5px;
+  color: #111;
+  background: linear-gradient(white, #ece9d8);
+  border: 1px solid #003c74;
+  border-radius: 3px;
+}
+.display-actions button:hover { box-shadow: inset 0 0 0 2px #ffcc67; }
+.display-actions button:active { background: #ccc9b8; }
+.monitor {
+  margin: 0 auto 10px;
+  padding: 9px 10px 15px;
+  border: 2px outset #ccc;
+  border-radius: 6px;
+  background: #ccc;
+  box-shadow: 0 24px 0 -15px #999;
+}
+#wallpaper-preview {
+  width: 190px;
+  height: 125px;
+  display: grid;
+  place-items: center;
+  background: #004e98 url('assets/icons/bliss.jpg') center/cover no-repeat;
+  border: 2px inset #555;
+}
+.sample-window {
+  width: 104px;
+  height: 65px;
+  background: white;
+  border: 2px solid var(--rim, #0050ee);
+  border-radius: 5px 5px 0 0;
+}
+.sample-window .win-titlebar { height: 16px; font: bold 10px Tahoma, sans-serif; color: white; border-radius: 3px 3px 0 0; }
+.desktop[data-background="none"], #wallpaper-preview[data-background="none"] { background-image: none; }
+.desktop[data-background="coast"], #wallpaper-preview[data-background="coast"] { background-image: url('assets/hobbies/exploration-personal.png'); }
+.desktop[data-background="bridge"], #wallpaper-preview[data-background="bridge"] { background-image: url('assets/hobbies/exploration-golden-gate.png'); }
+
+[data-theme="blue"] {
+  --luna: linear-gradient(#0997ff, #0050ee 20%, #066bff);
+  --rim: #0050ee;
+  --luna-text: white;
+}
+[data-theme="olive"] {
+  --luna: linear-gradient(#e0e5bd, #9fad71 10%, #778645 60%, #8e9e61 93%, #596638);
+  --rim: #657443;
+  --luna-text: white;
+  --luna-light: #e9edd5;
+  --luna-panel: #b8c18b;
+}
+[data-theme="silver"] {
+  --luna: linear-gradient(#fff, #dbdae7 10%, #afafc6 70%, #d4d4e0 94%, #8986a2);
+  --rim: #777492;
+  --luna-text: #15152c;
+  --luna-light: #efeff5;
+  --luna-panel: #c9c9db;
+}
+:is([data-theme="olive"], [data-theme="silver"]) :is(.xp-window.active .win-titlebar, .taskbar, .sm-header, .sm-footer),
+#display-properties > form > .win-titlebar, #wallpaper-preview .win-titlebar {
+  background: var(--luna);
+}
+body:is([data-theme="olive"], [data-theme="silver"]) :is(.win-title, .sm-user-name, .sm-footer-btn, .taskbar-win-btn, .systray),
+#wallpaper-preview .win-titlebar {
+  color: var(--luna-text, white);
+  text-shadow: none;
+}
+body:is([data-theme="olive"], [data-theme="silver"]) .xp-window { box-shadow: inset 0 0 0 3px var(--rim), 2px 3px 8px #0006; }
+body:is([data-theme="olive"], [data-theme="silver"]) :is(.xp-window:not(.active) .win-titlebar, .win-sidebar, .systray, .taskbar-win-btn, .win-max, .win-min) {
+  background-color: var(--luna-panel);
+  border-color: var(--rim);
+}
+body:is([data-theme="olive"], [data-theme="silver"]) :is(.xp-window:not(.active) .win-titlebar, .win-sidebar, .systray, .taskbar-win-btn) { background-image: none; }
+body:is([data-theme="olive"], [data-theme="silver"]) .taskbar-win-btn.active { box-shadow: inset 1px 2px 4px #0007; }
+body:is([data-theme="olive"], [data-theme="silver"]) .sm-right { background: var(--luna-light); border-color: var(--rim); }
+
+/* Explorer menus, search and folder views */
+.win-menubar > button {
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 3px 8px;
+  font: inherit;
+}
+.win-menubar > button:hover, .win-menubar > button:focus-visible {
+  border-color: white #aca899 #aca899 white;
+}
+.win-menubar > button:has(+ :popover-open) { border-color: #aca899 white white #aca899; }
+.address-bar, .address-bar input { min-width: 0; }
+#projects-address, #search-input { cursor: text; user-select: text; }
+.address-bar:focus-within { outline: 1px solid #316ac5; }
+#win-search label { font-size: 13px; margin-right: 6px; }
+#search-input { min-width: 0; flex: 1; border: 1px solid #7f9db9; padding: 6px; font-size: 14px; }
+#search-results button {
+  display: grid;
+  width: 100%;
+  gap: 4px;
+  padding: 9px;
+  background: white;
+  border: none;
+  border-bottom: 1px solid #eee;
+  color: #4c4c4c;
+  font: 13px/1.4 Tahoma, sans-serif;
+  text-align: left;
+}
+#search-results strong { color: #003399; font-size: 14px; }
+#search-results button:hover { background: #eaf3ff; }
+[data-view="thumbnails"] .project-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
+  gap: 8px;
+  border: 0;
+}
+[data-view="thumbnails"] .project-entry {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  border: none;
+  gap: 6px;
+  text-align: center;
+}
+[data-view="thumbnails"] .project-entry-icon {
+  width: 100%;
+  height: 124px;
+  object-fit: contain;
+  border: 1px solid #aca899;
+  padding: 3px;
+  background: white;
+}
+[data-view="thumbnails"] :is(.project-entry-meta, .project-entry-summary),
+[data-view="details"] :is(.project-entry-summary, .project-entry-icon, .project-entry-open, .project-entry-outcome) {
+  display: none;
+}
+[data-view="details"] .project-entry-copy { display: contents; }
+[data-view="details"] .project-entry, .project-columns {
+  display: grid;
+  grid-template-columns: 30% 45% 25%;
+  gap: 0;
+  padding: 0;
+  min-height: 38px;
+}
+.project-columns button {
+  background: linear-gradient(white, #ece9d8);
+  border: 1px outset #ece9d8;
+  padding: 6px;
+  font: inherit;
+  text-align: left;
+}
+.project-columns button:hover { box-shadow: inset 0 -3px #ffbc52; }
+[data-view="details"] :is(.project-entry-name, .project-entry-meta, .project-date) {
+  display: block;
+  padding: 6px;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.4;
+}
+#win-projects { container-type: inline-size; }
+@container (max-width: 820px) {
+  .projects-sidebar { display: none; }
+}
+@media (max-width: 640px) {
+  #win-projects .win-menubar { display: flex; justify-content: space-between; }
+  #win-projects .win-menubar > button { min-height: 38px; padding: 4px 6px; }
+  .xp-popup button { min-height: 44px; }
+  [data-view="thumbnails"] .project-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-view="thumbnails"] .project-entry { padding: 6px; overflow-wrap: anywhere; }
+  [data-view="thumbnails"] .project-entry-icon { height: 92px; }
+  [data-view="thumbnails"] .project-entry-name { font-size: 14px; }
+  #speaker { width: 40px; }
+  #search-input, #projects-address { font-size: 16px; }
 }
