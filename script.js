@@ -353,8 +353,9 @@ function openSharedWindow() {
 }
 
 function dismissWelcomeAndOpen(windowId, projectId) {
-  closeWindow('win-about');
+  // Push the project route before closing About so Back can return to #about.
   openWindow(windowId);
+  closeWindow('win-about');
   if (projectId) openProject(projectId);
 }
 

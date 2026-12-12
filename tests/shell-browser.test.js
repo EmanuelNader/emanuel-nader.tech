@@ -218,3 +218,19 @@ test('changing sound in another tab preserves the saved wallpaper', async () => 
     await browser.close();
   }
 });
+
+test('browser Back returns to shared About after opening recent work', async () => {
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  try {
+    await page.goto(BASE_URL + '#about');
+    await page.locator('.recent-work').getByText('trackbench').click();
+    await page.goBack();
+    assert.equal(new URL(page.url()).hash, '#projects');
+    await page.goBack();
+    assert.equal(new URL(page.url()).hash, '#about');
+    await page.locator('#win-about.active').waitFor();
+  } finally {
+    await browser.close();
+  }
+});
