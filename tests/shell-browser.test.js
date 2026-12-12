@@ -250,3 +250,23 @@ test('keyboard focus follows a project opened from Search', async () => {
     await browser.close();
   }
 });
+
+test('shrinking the desktop keeps valid icon positions reserved', async () => {
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  try {
+    await page.goto(BASE_URL + '#about');
+    await page.locator('#win-about .win-close').click();
+    const about = page.locator('.desktop-icon[data-window="about"]');
+    const projects = page.locator('.desktop-icon[data-window="projects"]');
+    const original = await about.boundingBox();
+    await about.dragTo(page.locator('#desktop-icons'), { targetPosition: { x: 1200, y: 300 } });
+    await projects.dragTo(page.locator('#desktop-icons'), { targetPosition: { x: 45, y: 40 } });
+    assert.deepEqual(await projects.boundingBox(), original);
+    await page.setViewportSize({ width: 900, height: 800 });
+    await page.waitForFunction(() => document.querySelector('.desktop-icon').offsetLeft < innerWidth);
+    assert.deepEqual(await projects.boundingBox(), original);
+  } finally {
+    await browser.close();
+  }
+});

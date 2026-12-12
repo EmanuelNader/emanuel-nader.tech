@@ -101,17 +101,25 @@ function initializeDesktop(audio) {
     if (!grid.clientWidth || innerWidth <= 640) return;
     rows = Math.max(1, Math.floor(grid.clientHeight / cellHeight));
     columns = Math.max(1, Math.floor(grid.clientWidth / cellWidth));
+    // Reserve all pins that still fit before relocating any off-screen icons.
     const occupied = new Set();
+    const slots = icons.map((icon, index) => {
+      const saved = positions[index];
+      if (!Number.isInteger(saved?.column) || !Number.isInteger(saved?.row)) return null;
+      if (saved.column < 0 || saved.column >= columns || saved.row < 0 || saved.row >= rows) return null;
+      const slot = saved.column * rows + saved.row;
+      if (occupied.has(slot)) return null;
+      occupied.add(slot);
+      return slot;
+    });
+
     let free = 0;
     icons.forEach((icon, index) => {
-      const saved = positions[index];
-      let slot = saved?.column * rows + saved?.row;
-      if (!Number.isInteger(slot) || saved.row >= rows || slot < 0 ||
-          slot >= rows * columns || occupied.has(slot)) {
+      let slot = slots[index];
+      if (slot === null) {
         while (occupied.has(free)) free++;
-        slot = free;
+        slot = free++;
       }
-      occupied.add(slot);
       icon.style.left = 8 + Math.floor(slot / rows) * cellWidth + 'px';
       icon.style.top = 8 + (slot % rows) * cellHeight + 'px';
     });
