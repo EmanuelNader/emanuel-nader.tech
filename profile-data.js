@@ -6,7 +6,7 @@
   const PROFILE = {
     name: 'Emanuel Nader',
     headline: 'Math-CS at UC San Diego. TPM intern on Tesla Chassis Controls.',
-    biography: "I'm studying Mathematics-Computer Science at UC San Diego and interning as a Technical Program Manager on Tesla's Chassis Controls team.\n\nI like the problems under the dashboard: ranking which vehicles to release, keeping tracker IDs stable on driving logs, shipping software a team will actually open on Monday.",
+    biography: "I like the problems under the dashboard: ranking which vehicles to release, keeping tracker IDs stable on driving logs, shipping software a team will actually open on Monday.",
     school: 'UC San Diego — B.S. Mathematics-Computer Science (Expected June 2028)',
     status: 'Technical Program Manager Intern — Chassis Controls at Tesla',
     location: 'San Diego / Palo Alto, CA',

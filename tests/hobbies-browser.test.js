@@ -17,12 +17,13 @@ test('desktop gallery keeps a 3x2 grid and double-click opens Filmstrip', async 
   const page = await browser.newPage({ viewport: { width: 1440, height: 1024 } });
   try {
     await openPortfolio(page);
+    assert.equal(await page.locator('#hobbies-content img').count(), 0);
     await page.locator('.desktop-icon[data-window="hobbies"]').dblclick();
     const gridColumns = await page.locator('.hobbies-grid').evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length);
     assert.equal(gridColumns, 3);
     assert.equal(await page.locator('#hobbies-previous').isVisible(), false);
     assert.equal(await page.locator('#hobbies-next').isVisible(), false);
-    assert.match(await page.locator('.hobby-thumb').first().locator('img').getAttribute('src'), /motorcycle-personal\.png$/);
+    assert.match(await page.locator('.hobby-thumb').first().locator('img').getAttribute('src'), /thumbnails\/motorcycle\.webp$/);
     const thumbBox = await page.locator('.hobby-thumb').first().locator('img').boundingBox();
     assert.ok(Math.abs(thumbBox.width - thumbBox.height) <= 1, 'gallery thumbnails should be square');
 
@@ -58,8 +59,10 @@ test('filmstrip photo arrows cycle multiple photos inside one hobby', async () =
 
     await page.locator('.filmstrip-thumbs .hobby-thumb').nth(5).click();
     assert.match(await page.locator('.hobby-photo-frame img').getAttribute('src'), /terraria\.png$/);
-    await page.locator('.hobby-photo-next').click();
-    assert.match(await page.locator('.hobby-photo-frame img').getAttribute('src'), /one-piece\.png$/);
+    for (const photo of ['minecraft.png', 'persona-5-royal.jpg', 'terraria.png']) {
+      await page.locator('.hobby-photo-next').click();
+      assert.equal(await page.locator('.hobby-photo-frame img').getAttribute('src'), 'assets/hobbies/' + photo);
+    }
   } finally {
     await browser.close();
   }

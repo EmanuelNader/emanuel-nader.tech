@@ -1,9 +1,7 @@
 // ==========================================================================
 // STATE & INIT
 // ==========================================================================
-let activeWindowId = null;
 let zIndexCounter = 100;
-const WELCOME_STORAGE_KEY = 'emanuel-portfolio.welcome-seen.v1';
 const XP_SOUNDS = {
   startup: 'assets/sounds/xp-startup.mp3',
   shutdown: 'assets/sounds/xp-shutdown.mp3',
@@ -40,6 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
   updateClock();
   setInterval(updateClock, 1000);
   preloadXpSounds();
+  initializeDesktop(xpAudio);
 
   // Desktop icon selection handling
   const icons = document.querySelectorAll('.desktop-icon');
@@ -70,6 +69,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // Setup window focus listeners
   document.querySelectorAll('.xp-window').forEach(win => {
     win.addEventListener('mousedown', () => bringToFront(win.id));
+    win.querySelector('.win-titlebar').addEventListener('dblclick', event => {
+      if (!event.target.closest('button') && !isTouchFriendlyViewport()) maximizeWindow(win.id);
+    });
   });
 
   const userCard = document.getElementById('user-card');
@@ -94,16 +96,18 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  initializeExplorer();
   initializeProjectsExperience();
   initializeProfileExperience();
   initializeWindowResizeHandles();
+  window.addEventListener('hashchange', openSharedWindow);
+  openSharedWindow();
 });
 
 function initializeProfileExperience() {
   renderAbout();
   renderExperience();
   renderContact();
-  renderHobbies();
 
   const hobbiesContent = document.getElementById('hobbies-content');
   if (hobbiesContent) {
@@ -138,6 +142,7 @@ function initializeProfileExperience() {
   }
 
   document.addEventListener('keydown', (event) => {
+    if (!document.querySelector('#win-hobbies.active') || event.target.closest('input, select, dialog, .xp-popup')) return;
     if (event.key === 'Escape' && activeHobbyId && !document.getElementById('win-hobbies')?.classList.contains('hidden')) closeHobby();
     if (!activeHobbyId || document.getElementById('win-hobbies')?.classList.contains('hidden')) return;
     if (event.key === 'ArrowLeft') {
@@ -217,7 +222,7 @@ function updateHobbyChrome() {
   const address = document.getElementById('hobbies-address');
   const status = document.getElementById('hobbies-status');
   if (sidebar && selected) sidebar.textContent = selected.detail;
-  if (address) address.value = active ? `C:\\Users\\EmanuelNader\\My Pictures\\Hobbies\\${active.name}` : 'C:\\Users\\EmanuelNader\\My Pictures\\Hobbies';
+  if (address) address.value = active ? address.defaultValue + '\\' + active.name : address.defaultValue;
   if (status) {
     const imageKind = activePhoto?.kind === 'personal photo' ? 'Personal photo' : activePhoto?.kind === 'supplied media' ? 'Supplied media' : 'Illustrative image';
     status.textContent = active ? `${activeHobbyPhotoIndex + 1} of ${activePhotos.length} pictures • ${active.name} • ${imageKind}` : `${profileApi.HOBBIES.length} folders • Mixed personal and supplied images`;
@@ -253,7 +258,10 @@ function updateClock() {
   
   // XP only has clock in the system tray, login screen has no clock in the reference image
   const trayClock = document.getElementById('systray-clock');
-  if (trayClock) trayClock.textContent = timeStr;
+  if (trayClock && (trayClock.textContent !== timeStr || !trayClock.title)) {
+    trayClock.textContent = timeStr;
+    trayClock.title = now.toLocaleDateString(undefined, { dateStyle: 'full' });
+  }
 }
 
 // ==========================================================================
@@ -319,7 +327,6 @@ function showBlackScreen() {
 
 function doLogin() {
   const loginScreen = document.getElementById('login-screen');
-  const desktop = document.getElementById('desktop');
 
   // Login click unlocks autoplay — play the classic XP startup chime.
   playXpSound('startup');
@@ -328,40 +335,27 @@ function doLogin() {
   loginScreen.style.opacity = '0';
 
   setTimeout(() => {
-    loginScreen.classList.add('hidden');
-    desktop.classList.remove('hidden');
-    handlePostLoginRoute();
+    if (!loginScreen.classList.contains('hidden')) showDesktop('about');
   }, 500);
 }
 
-function handlePostLoginRoute() {
-  if (window.location.hash.startsWith('#projects')) {
-    window.history.replaceState({ section: 'about' }, '', '#about');
-  }
-
-  openWindow('about');
+function showDesktop(windowId) {
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('desktop').classList.remove('hidden');
+  openWindow(windowId);
 }
 
-function hasSeenWelcome() {
-  try {
-    return window.localStorage.getItem(WELCOME_STORAGE_KEY) === '1';
-  } catch (_error) {
-    return false;
+function openSharedWindow() {
+  const section = window.location.hash.slice(1).split('/')[0];
+  if (['projects', 'resume', 'experience', 'skills', 'contact', 'hobbies', 'about'].includes(section)) {
+    showDesktop(section);
   }
 }
 
-function markWelcomeSeen() {
-  try {
-    window.localStorage.setItem(WELCOME_STORAGE_KEY, '1');
-  } catch (_error) {
-    // The portfolio remains usable when storage is blocked.
-  }
-}
-
-function dismissWelcomeAndOpen(windowId) {
-  markWelcomeSeen();
+function dismissWelcomeAndOpen(windowId, projectId) {
   closeWindow('win-about');
   openWindow(windowId);
+  if (projectId) openProject(projectId);
 }
 
 // ==========================================================================
@@ -415,7 +409,7 @@ function executeRun() {
     'my computer': 'about',
     projects: 'projects',
     'my projects': 'projects',
-    search: 'projects',
+    search: 'search',
     experience: 'experience',
     skills: 'skills',
     'control panel': 'skills',
@@ -454,7 +448,7 @@ function executeRun() {
 }
 
 function doLogoff() {
-  // reload to return to login screen
+  history.replaceState(null, '', location.pathname + location.search);
   window.location.reload();
 }
 
@@ -485,7 +479,7 @@ function doRestart() {
   hideShutdown();
   playXpSound('shutdown');
   const audio = ensureXpAudio('shutdown');
-  const reload = () => window.location.reload();
+  const reload = doLogoff;
   if (audio) {
     audio.addEventListener('ended', reload, { once: true });
     setTimeout(reload, 4000);
@@ -511,11 +505,16 @@ function initializeProjectsExperience() {
   const sidebar = document.getElementById('projects-sidebar');
 
   content.addEventListener('click', event => {
+    const sortButton = event.target.closest('[data-sort]');
+    if (sortButton) {
+      sortProjectsBy(sortButton.dataset.sort);
+      return;
+    }
     const projectButton = event.target.closest('[data-project-id]');
     if (projectButton) {
       const projectId = projectButton.dataset.projectId;
       selectProject(projectId);
-      if (isTouchFriendlyViewport()) openProject(projectId);
+      if (isTouchFriendlyViewport() || event.target.closest('.project-entry-open')) openProject(projectId);
       return;
     }
 
@@ -549,15 +548,6 @@ function initializeProjectsExperience() {
     if (action === 'back') closeProject();
     if (action === 'open' && selectedProjectId) openProject(selectedProjectId);
   });
-
-  window.addEventListener('popstate', () => {
-    if (window.location.hash.startsWith('#projects')) syncProjectRoute();
-  });
-  window.addEventListener('hashchange', () => {
-    if (window.location.hash.startsWith('#projects')) syncProjectRoute();
-  });
-
-  if (window.location.hash.startsWith('#projects')) syncProjectRoute();
 }
 
 function renderProjectList() {
@@ -567,7 +557,8 @@ function renderProjectList() {
   if (!content || !sidebar) return;
 
   activeProjectId = null;
-  content.innerHTML = projectUi.renderProjectListMarkup(projectApi.PROJECTS, selectedProjectId);
+  content.scrollTop = 0;
+  content.innerHTML = projectUi.renderProjectListMarkup(projectApi.PROJECTS, selectedProjectId, projectView);
   const selectedProject = projectApi.getProjectById(selectedProjectId, projectApi.PROJECTS);
   sidebar.innerHTML = projectUi.renderProjectSidebarMarkup(selectedProject, 'list');
   updateProjectChrome(null);
@@ -662,15 +653,16 @@ function renderProjectDetail(project) {
 function updateProjectChrome(project) {
   const projectWindow = document.getElementById('win-projects');
   const title = project ? `${project.name} — My Projects` : 'My Projects';
-  const address = project
-    ? `C:\\Users\\EmanuelNader\\My Projects\\${project.name}`
-    : 'C:\\Users\\EmanuelNader\\My Projects';
-
   const titleElement = projectWindow?.querySelector('.win-title');
   const addressElement = document.getElementById('projects-address');
   const statusElement = document.getElementById('projects-status');
   if (titleElement) titleElement.textContent = title;
-  if (addressElement) addressElement.value = address;
+  if (addressElement) {
+    const root = isTouchFriendlyViewport() ? 'My Projects' : addressElement.defaultValue;
+    addressElement.value = project ? root + '\\' + project.name : root;
+    addressElement.setCustomValidity('');
+    addressElement.scrollLeft = addressElement.scrollWidth;
+  }
   if (statusElement) statusElement.textContent = project ? `1 object — ${project.name}` : `${projectApi.PROJECTS.length} objects`;
 
   const backButton = document.getElementById('projects-back');
@@ -785,7 +777,15 @@ function openWindow(id) {
     return;
   }
   
-  // If hidden, show it
+  if (id === 'about' && !win.dataset.positioned && !isTouchFriendlyViewport()) {
+    const desktop = document.getElementById('desktop');
+    const inset = desktop.clientHeight < 756 ? 184 : 96;
+    win.style.width = Math.min(740, desktop.clientWidth - inset - 8) + 'px';
+    win.dataset.positioned = 'true';
+  }
+  if (id === 'hobbies' && !document.getElementById('hobbies-content').childElementCount) {
+    renderHobbies();
+  }
   if (win.classList.contains('hidden')) {
     win.classList.remove('hidden');
     createTaskbarButton(winId, id);
@@ -805,6 +805,12 @@ function openWindow(id) {
   bringToFront(winId);
   hideStartMenu();
 
+  if (id === 'search') {
+    const input = document.getElementById('search-input');
+    input.focus();
+    input.select();
+  }
+
   if (id === 'projects' && projectApi) {
     if (!window.location.hash.startsWith('#projects')) {
       window.history.pushState({ projectId: null }, '', projectApi.projectRouteFor());
@@ -818,7 +824,9 @@ function closeWindow(winId) {
   if (!win) return;
   win.classList.add('hidden');
 
-  if (winId === 'win-about') markWelcomeSeen();
+  if (winId === 'win-' + location.hash.slice(1).split('/')[0]) {
+    history.replaceState(null, '', location.pathname + location.search);
+  }
   
   // Remove from taskbar
   const tbBtn = document.getElementById(`tb-btn-${winId}`);
@@ -906,7 +914,7 @@ function initializeWindowResizeHandles() {
 
 function startDrag(e, winId) {
   // Prevent dragging if maximizing/minimizing/closing buttons clicked
-  if (e.target.tagName.toLowerCase() === 'button') return;
+  if (e.button !== 0 || e.target.closest('button')) return;
   if (e.target.closest('.win-resize-grip')) return;
   
   const win = document.getElementById(winId);
@@ -984,6 +992,7 @@ function createTaskbarButton(winId, type) {
   const titleMap = {
     'about': 'About Emanuel Nader',
     'projects': 'My Projects',
+    'search': 'Search Results',
     'experience': 'Experience',
     'skills': 'Skills',
     'contact': 'Contact',

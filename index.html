@@ -7,7 +7,7 @@
   <title>Emanuel Nader</title>
   <meta name="description"
     content="Emanuel Nader's personal portfolio — Software Engineering student at UCSD. Built with nostalgic Windows XP aesthetic." />
-  <link rel="stylesheet" href="style.css?v=41" />
+  <link rel="stylesheet" href="style.css?v=42" />
   <link rel="icon" href="assets/icons/computer.png" type="image/png" />
 </head>
 
@@ -20,21 +20,14 @@
 
     <!-- Center content -->
     <div class="login-body">
-      <div class="login-left-pane"></div>
-
-      <!-- Divider -->
-      <div class="login-divider"></div>
-
-      <!-- Right Side -->
-      <div class="login-right-pane">
-        <!-- Windows XP Logo -->
+      <div class="login-left-pane">
         <div class="xp-logo-block">
-          <img src="assets/icons/startup.png" alt="Windows XP" style="max-height: 230px;" />
+          <img src="assets/icons/startup.png" alt="Windows XP" />
         </div>
-
-        <!-- Instruction -->
         <p class="login-instruction">To begin, click your user name</p>
-
+      </div>
+      <div class="login-divider"></div>
+      <div class="login-right-pane">
         <!-- User list -->
         <div class="user-list">
           <div id="user-card" class="user-card" role="button" tabindex="0" aria-label="Log in as Emanuel Nader"
@@ -111,6 +104,48 @@
       </div>
     </div>
 
+    <div id="desktop-menu" class="xp-popup" popover>
+      <button type="button" id="arrange-icons">Arrange Icons</button>
+      <hr>
+      <button type="button" data-display>Properties</button>
+    </div>
+
+    <dialog id="display-properties" aria-labelledby="display-title">
+      <form method="dialog">
+        <div class="win-titlebar">
+          <span class="win-title" id="display-title">Display Properties</span>
+          <button class="win-btn win-close" value="cancel" aria-label="Close"></button>
+        </div>
+        <div class="display-body">
+          <div class="monitor" aria-hidden="true">
+            <div id="wallpaper-preview">
+              <div class="sample-window"><div class="win-titlebar">My Documents</div></div>
+            </div>
+          </div>
+          <label>Desktop background
+            <select id="background-choice">
+              <option value="bliss">Bliss</option>
+              <option value="coast">Pacific Coast</option>
+              <option value="bridge">Golden Gate</option>
+              <option value="none">(None)</option>
+            </select>
+          </label>
+          <label>Color scheme
+            <select id="theme-choice">
+              <option value="blue">Default (blue)</option>
+              <option value="olive">Olive Green</option>
+              <option value="silver">Silver</option>
+            </select>
+          </label>
+          <div class="display-actions">
+            <button value="ok">OK</button>
+            <button value="cancel">Cancel</button>
+            <button type="button" id="apply-display">Apply</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
     <!-- Taskbar -->
     <div class="taskbar" id="taskbar">
       <div class="taskbar-left">
@@ -120,12 +155,13 @@
         <div class="taskbar-windows" id="taskbar-windows"></div>
       </div>
       <div class="taskbar-right systray">
-        <!-- Volume icon -->
+        <button type="button" id="speaker" aria-label="Mute system sounds" aria-pressed="false">
         <svg class="tray-icon" width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"
           title="Volume">
           <polygon points="1,5 5,5 9,1 9,15 5,11 1,11" fill="#D0E0FF" stroke="#8BB0EE" stroke-width="0.5" />
           <path d="M11 4 Q14 8 11 12" fill="none" stroke="#D0E0FF" stroke-width="1.5" stroke-linecap="round" />
         </svg>
+        </button>
         <!-- Network icon -->
         <svg class="tray-icon" width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"
           title="Network">
@@ -185,9 +221,11 @@
         <div class="sm-right-item" onclick="startMenuOpen('hobbies')"><img class="sm-right-icon" src="assets/icons/folder.png" />My Pictures</div>
         <div class="sm-right-item" onclick="startMenuOpen('skills')"><img class="sm-right-icon" src="assets/icons/settings.png" />Control Panel</div>
 
+        <button type="button" class="sm-right-item" data-display><img class="sm-right-icon" src="assets/icons/settings.png" alt="">Display Properties</button>
+        <button type="button" class="sm-right-item" id="arrange-start"><img class="sm-right-icon" src="assets/icons/computer.png" alt="">Arrange Icons</button>
         <div class="sm-right-sep"></div>
 
-        <div class="sm-right-item" onclick="startMenuOpen('projects')"><img class="sm-right-icon" src="assets/icons/folder.png" />Search</div>
+        <button type="button" class="sm-right-item" onclick="openWindow('search')"><img class="sm-right-icon" src="assets/icons/folder.png" alt="">Search</button>
         <div class="sm-right-item" onclick="showRunDialog()"><img class="sm-right-icon" src="assets/icons/computer.png" />Run...</div>
       </div>
     </div>
@@ -209,7 +247,7 @@
   <!-- ══════════════════════════════════════════════ -->
 
   <!-- ABOUT Window -->
-  <div class="xp-window hidden" id="win-about" style="left:80px;top:40px;width:680px;height:520px;">
+  <div class="xp-window hidden" id="win-about" style="left:220px;top:56px;width:740px;height:556px;">
     <div class="win-titlebar" onmousedown="startDrag(event,'win-about')">
       <div class="win-titlebar-left">
         <div class="win-icon icon-about"></div>
@@ -221,15 +259,13 @@
         <button class="win-btn win-close" onclick="closeWindow('win-about')" title="Close">&#10005;</button>
       </div>
     </div>
-    <div class="win-menubar">
-      <span>File</span><span>Edit</span><span>View</span><span>Help</span>
-    </div>
+    <div class="win-menubar"></div>
     <div class="win-toolbar">
       <button class="toolbar-btn" type="button" disabled>Back</button>
       <button class="toolbar-btn" type="button" disabled>Forward</button>
       <button class="toolbar-btn" type="button" disabled>Up</button>
       <div class="address-bar"><span class="address-label">Address</span><input type="text"
-          value="C:\Users\EmanuelNader\About" readonly /></div>
+          value="C:\Documents and Settings\Emanuel\My Documents\About" readonly /></div>
     </div>
     <div class="win-body">
       <div class="win-sidebar">
@@ -241,14 +277,36 @@
         </div>
         <div class="sidebar-section">
           <div class="sidebar-title">Current</div>
-          <p class="welcome-sidebar-note">UC San Diego Math–CS<br />Tesla Chassis Controls<br />Open to software engineering opportunities</p>
+          <p class="welcome-sidebar-note">San Diego / Palo Alto, CA<br /><br />Open to software engineering opportunities</p>
         </div>
       </div>
       <div class="win-content">
         <div class="about-content" id="about-content"></div>
       </div>
     </div>
-    <div class="win-statusbar">About Emanuel Nader • Updated September 2026</div>
+    <div class="win-statusbar">About Emanuel Nader</div>
+  </div>
+
+  <div class="xp-window hidden" id="win-search" style="left:240px;top:90px;width:680px;height:510px;">
+    <div class="win-titlebar" onmousedown="startDrag(event,'win-search')">
+      <div class="win-titlebar-left">
+        <div class="win-icon icon-projects"></div>
+        <span class="win-title">Search Results</span>
+      </div>
+      <div class="win-controls">
+        <button class="win-btn win-min" onclick="minimizeWindow('win-search')" title="Minimize"></button>
+        <button class="win-btn win-max" onclick="maximizeWindow('win-search')" title="Maximize"></button>
+        <button class="win-btn win-close" onclick="closeWindow('win-search')" title="Close"></button>
+      </div>
+    </div>
+    <div class="win-toolbar">
+      <label for="search-input">Search for</label>
+      <input type="search" id="search-input" placeholder="Project, company or technology" autocomplete="off">
+    </div>
+    <div class="win-body">
+      <div class="win-content" id="search-results"></div>
+    </div>
+    <div class="win-statusbar" id="search-status" role="status"></div>
   </div>
 
   <!-- PROJECTS Window -->
@@ -264,9 +322,7 @@
         <button class="win-btn win-close" onclick="closeWindow('win-projects')" title="Close">&#10005;</button>
       </div>
     </div>
-    <div class="win-menubar">
-      <span>File</span><span>Edit</span><span>View</span><span>Favorites</span><span>Tools</span><span>Help</span>
-    </div>
+    <div class="win-menubar"></div>
     <div class="win-toolbar">
       <button class="toolbar-btn toolbar-back" id="projects-back" type="button" onclick="navigateProjects(-1)" disabled>Back</button>
       <button class="toolbar-btn toolbar-forward" id="projects-forward" type="button" onclick="navigateProjects(1)" disabled>Forward</button>
@@ -274,8 +330,8 @@
       <button class="toolbar-btn toolbar-up" id="projects-up" type="button" onclick="closeProject()" disabled>Up</button>
       <span class="toolbar-separator" aria-hidden="true"></span>
       <div class="address-bar"><span class="address-label">Address</span><span class="address-folder-icon" aria-hidden="true"></span><input type="text"
-          id="projects-address" value="C:\Users\EmanuelNader\My Projects" readonly aria-label="Project location" /></div>
-      <button class="toolbar-go" type="button" onclick="syncProjectRoute()" aria-label="Go to typed address"><span aria-hidden="true"></span>Go</button>
+          id="projects-address" value="C:\Documents and Settings\Emanuel\My Documents\My Projects" aria-label="Project location" /></div>
+      <button class="toolbar-go" type="button" onclick="goToAddress()" aria-label="Go to typed address"><span aria-hidden="true"></span>Go</button>
     </div>
     <div class="win-body projects-window-body">
       <aside class="win-sidebar projects-sidebar" id="projects-sidebar" aria-live="polite">
@@ -304,15 +360,13 @@
         <button class="win-btn win-close" onclick="closeWindow('win-experience')" title="Close">&#10005;</button>
       </div>
     </div>
-    <div class="win-menubar">
-      <span>File</span><span>Edit</span><span>View</span><span>Help</span>
-    </div>
+    <div class="win-menubar"></div>
     <div class="win-toolbar">
       <button class="toolbar-btn" type="button" disabled>Back</button>
       <button class="toolbar-btn" type="button" disabled>Forward</button>
       <button class="toolbar-btn" type="button" disabled>Up</button>
       <div class="address-bar"><span class="address-label">Address</span><input type="text"
-          value="C:\Users\EmanuelNader\Experience" readonly /></div>
+          value="C:\Documents and Settings\Emanuel\My Documents\Experience" readonly /></div>
     </div>
     <div class="win-body">
       <div class="win-sidebar">
@@ -341,15 +395,13 @@
         <button class="win-btn win-close" onclick="closeWindow('win-skills')" title="Close">&#10005;</button>
       </div>
     </div>
-    <div class="win-menubar">
-      <span>File</span><span>Edit</span><span>View</span><span>Help</span>
-    </div>
+    <div class="win-menubar"></div>
     <div class="win-toolbar">
       <button class="toolbar-btn" type="button" disabled>Back</button>
       <button class="toolbar-btn" type="button" disabled>Forward</button>
       <button class="toolbar-btn" type="button" disabled>Up</button>
       <div class="address-bar"><span class="address-label">Address</span><input type="text"
-          value="C:\Users\EmanuelNader\Skills" readonly /></div>
+          value="C:\Documents and Settings\Emanuel\My Documents\Skills" readonly /></div>
     </div>
     <div class="win-body">
       <div class="win-sidebar">
@@ -427,15 +479,13 @@
         <button class="win-btn win-close" onclick="closeWindow('win-contact')" title="Close">&#10005;</button>
       </div>
     </div>
-    <div class="win-menubar">
-      <span>File</span><span>Edit</span><span>View</span><span>Help</span>
-    </div>
+    <div class="win-menubar"></div>
     <div class="win-toolbar">
       <button class="toolbar-btn" type="button" disabled>Back</button>
       <button class="toolbar-btn" type="button" disabled>Forward</button>
       <button class="toolbar-btn" type="button" disabled>Up</button>
       <div class="address-bar"><span class="address-label">Address</span><input type="text"
-          value="C:\Users\EmanuelNader\Contact" readonly /></div>
+          value="C:\Documents and Settings\Emanuel\My Documents\Contact" readonly /></div>
     </div>
     <div class="win-body">
       <div class="win-sidebar">
@@ -467,16 +517,14 @@
         <button class="win-btn win-close" onclick="closeWindow('win-hobbies')" title="Close">&#10005;</button>
       </div>
     </div>
-    <div class="win-menubar">
-      <span>File</span><span>Edit</span><span>View</span><span>Help</span>
-    </div>
+    <div class="win-menubar"></div>
     <div class="win-toolbar">
       <button class="toolbar-btn" id="hobbies-back" type="button" onclick="closeHobby()" disabled>Back</button>
       <button class="toolbar-btn" id="hobbies-previous" type="button" onclick="navigateHobbies(-1)" hidden>Previous</button>
       <button class="toolbar-btn" id="hobbies-next" type="button" onclick="navigateHobbies(1)" hidden>Next</button>
       <button class="toolbar-btn" id="hobbies-up" type="button" onclick="closeHobby()" disabled>Up</button>
       <div class="address-bar"><span class="address-label">Address</span><input type="text"
-          id="hobbies-address" value="C:\Users\EmanuelNader\My Pictures\Hobbies" readonly /></div>
+          id="hobbies-address" value="C:\Documents and Settings\Emanuel\My Documents\My Pictures\Hobbies" readonly /></div>
     </div>
     <div class="win-body">
       <div class="win-sidebar">
@@ -500,11 +548,11 @@
         <button class="win-btn win-close" onclick="closeWindow('win-resume')" title="Close">&#10005;</button>
       </div>
     </div>
-    <div class="win-menubar"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div>
+    <div class="win-menubar"></div>
     <div class="win-toolbar">
       <a class="toolbar-action" href="assets/resume/Emanuel_Nader_resume.pdf" target="_blank" rel="noopener noreferrer">Open PDF</a>
       <a class="toolbar-action" href="assets/resume/Emanuel_Nader_resume.pdf" download>Download PDF</a>
-      <div class="address-bar"><span class="address-label">Address</span><input type="text" value="C:\Users\EmanuelNader\My Documents\Emanuel_Nader_resume.pdf" readonly></div>
+      <div class="address-bar"><span class="address-label">Address</span><input type="text" value="C:\Documents and Settings\Emanuel\My Documents\Emanuel_Nader_resume.pdf" readonly></div>
     </div>
     <div class="win-body resume-window-body">
       <aside class="win-sidebar">
@@ -576,11 +624,13 @@
     </div>
   </div>
 
-  <script src="profile-data.js?v=7"></script>
-  <script src="profile-ui.js?v=6"></script>
-  <script src="projects-data.js?v=16"></script>
-  <script src="projects-ui.js?v=10"></script>
-  <script src="script.js?v=16"></script>
+  <script src="profile-data.js?v=8"></script>
+  <script src="profile-ui.js?v=7"></script>
+  <script src="projects-data.js?v=17"></script>
+  <script src="projects-ui.js?v=11"></script>
+  <script src="desktop.js?v=1"></script>
+  <script src="explorer.js?v=1"></script>
+  <script src="script.js?v=17"></script>
 </body>
 
 </html>
