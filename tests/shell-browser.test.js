@@ -198,3 +198,23 @@ test('résumé preview is visible in print media', async () => {
     await browser.close();
   }
 });
+
+test('changing sound in another tab preserves the saved wallpaper', async () => {
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  try {
+    await page.goto(BASE_URL + '#about');
+    const other = await page.context().newPage();
+    await other.goto(BASE_URL + '#about');
+    await page.locator('#start-btn').click();
+    await page.locator('#start-menu [data-display]').click();
+    await page.getByLabel('Desktop background').selectOption('bridge');
+    await page.getByRole('button', { name: 'OK', exact: true }).click();
+    await other.locator('#speaker').click();
+    await page.reload();
+    assert.match(await page.locator('#desktop').evaluate(el => getComputedStyle(el).backgroundImage), /golden-gate/);
+    assert.equal(await page.locator('#speaker').getAttribute('aria-pressed'), 'true');
+  } finally {
+    await browser.close();
+  }
+});

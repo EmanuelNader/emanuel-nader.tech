@@ -7,17 +7,24 @@ function initializeDesktop(audio) {
   const theme = document.getElementById('theme-choice');
   const background = document.getElementById('background-choice');
   const speaker = document.getElementById('speaker');
-  let settings = {};
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (saved && typeof saved === 'object' && !Array.isArray(saved)) settings = saved;
-  } catch {
-    // Preferences still work for this visit when storage is disabled.
+
+  function readSettings() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      if (saved && typeof saved === 'object' && !Array.isArray(saved)) return saved;
+    } catch {
+      // Preferences still work for this visit when storage is disabled.
+    }
+    return {};
   }
 
-  function save() {
+  const settings = readSettings();
+
+  function save(changes) {
+    Object.assign(settings, changes);
     try {
-      localStorage.setItem(storageKey, JSON.stringify(settings));
+      // Keep unrelated choices made in other tabs since this one opened.
+      localStorage.setItem(storageKey, JSON.stringify({ ...readSettings(), ...changes }));
     } catch {
       // Storage can be blocked or full.
     }
@@ -31,9 +38,8 @@ function initializeDesktop(audio) {
   }
 
   speaker.addEventListener('click', () => {
-    settings.muted = !settings.muted;
+    save({ muted: !settings.muted });
     updateSound();
-    save();
   });
   updateSound();
 
@@ -49,10 +55,11 @@ function initializeDesktop(audio) {
   }
 
   function commitDisplay() {
-    settings.theme = theme.value;
-    settings.background = background.value;
+    const changes = {};
+    if (theme.value !== document.body.dataset.theme) changes.theme = theme.value;
+    if (background.value !== desktop.dataset.background) changes.background = background.value;
+    save(changes);
     applyDisplay();
-    save();
   }
 
   dialog.addEventListener('change', updatePreview);
@@ -112,9 +119,8 @@ function initializeDesktop(audio) {
 
   function arrangeIcons() {
     positions = [];
-    delete settings.positions;
+    save({ positions: [] });
     layout();
-    save();
     menu.hidePopover();
     hideStartMenu();
   }
@@ -170,8 +176,7 @@ function initializeDesktop(audio) {
             row: (drag.top - 8) / cellHeight
           };
         }
-        settings.positions = positions;
-        save();
+        save({ positions });
       }
     });
     icon.addEventListener('lostpointercapture', () => {
